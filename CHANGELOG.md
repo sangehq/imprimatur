@@ -32,8 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that is a symbolic link, and writes each through a temporary file and a
   rename, never through a link.
 
-- `impr serve` starts a web UI on `127.0.0.1:7823` beside the API (the next
-  free port when taken; `--port` pins it), following the sange and authama
+- `impr serve` starts a web UI on `127.0.0.1:7823` beside the API (a port the
+  OS picks when 7823 is taken, never 7824 and up; `--port` pins it, and a
+  taken port is reported with what holds it, asked from its `/healthz`, and
+  the `lsof` command that shows its process), following the sange and authama
   web UI (design ID-34). It needs no API token: a one-time sign-in link
   (10 minutes, single use, stripped from the address by a 303) is printed and,
   at a desktop terminal, opened through an owner-only launch page; with nobody
