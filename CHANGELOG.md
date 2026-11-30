@@ -155,6 +155,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   now list the modules of every release target in `build/targets.txt`, not
   only the host's: `golang.org/x/sys` is compiled into the macOS and Windows
   binaries and not the Linux one, so a listing made on a Mac failed on Linux.
+- `third-party-notices-go.md` now carries the Go standard library's own
+  `LICENSE`, which it had left out: Homebrew's Go keeps that file beside
+  GOROOT rather than in it, so the generator found only `PATENTS`. It now
+  looks there too, and fails if neither place holds `LICENSE`.
 
 ### Deprecated
 

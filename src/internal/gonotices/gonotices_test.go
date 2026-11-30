@@ -64,3 +64,34 @@ func TestReadNeedsALicenceAndRenderIsStable(t *testing.T) {
 		t.Fatal("a module with no licence file was taken")
 	}
 }
+
+// Homebrew's Go keeps LICENSE beside GOROOT (Cellar/go/<v>/LICENSE, GOROOT =
+// .../libexec); the official download keeps it in GOROOT. Both must give the
+// standard library its LICENSE, and neither having it must fail.
+func TestStdlibLicenceIsFoundBesideGOROOT(t *testing.T) {
+	cellar := t.TempDir()
+	goroot := filepath.Join(cellar, "libexec")
+	if err := os.MkdirAll(goroot, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(goroot, "PATENTS"), []byte("grant\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Read([]Module{{Path: Stdlib, Dir: goroot}}); err == nil {
+		t.Fatal("a standard library with no LICENSE in GOROOT or beside it was taken")
+	}
+	if err := os.WriteFile(filepath.Join(cellar, "LICENSE"), []byte("BSD\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	ns, err := Read([]Module{{Path: Stdlib, Dir: goroot}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, f := range ns[0].Files {
+		names = append(names, f.Name)
+	}
+	if strings.Join(names, ",") != "LICENSE,PATENTS" {
+		t.Fatalf("standard library files: %v, want LICENSE,PATENTS", names)
+	}
+}
