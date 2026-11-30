@@ -1107,7 +1107,7 @@ rights granted to you under this License for this implementation of Go
 shall terminate as of the date such litigation is filed.
 ```
 
-## software.sslmate.com/src/go-pkcs12 v0.7.0
+## software.sslmate.com/src/go-pkcs12 v0.7.2
 
 LICENSE:
 

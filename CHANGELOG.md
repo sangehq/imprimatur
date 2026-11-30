@@ -153,6 +153,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Secrets page. It still works as before, and may be removed no earlier than
   v0.3.0.
 
+### Security
+
+- `software.sslmate.com/src/go-pkcs12` is at v0.7.2, the fix for
+  GO-2026-5052, which govulncheck reported on the path the off-Mac signer
+  takes to read a `.p12` (`pkcs12.DecodeChain`). No release shipped v0.7.0.
+
 ## [0.2.0] - 2026-11-18
 
 ### Security
