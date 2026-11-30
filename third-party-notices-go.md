@@ -985,7 +985,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## golang.org/x/crypto v0.46.0
+## golang.org/x/crypto v0.52.0
 
 LICENSE:
 

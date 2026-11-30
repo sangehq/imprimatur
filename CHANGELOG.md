@@ -148,6 +148,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (with its `checksums.txt` and attestation check) beside the source build,
   and carry the release, CI and licence badges: they still said no version
   was released and the repository was private.
+- `golang.org/x/crypto` is at v0.52.0 (was v0.46.0; Dependabot #25), with
+  `third-party-notices-go.md` regenerated. CI's lint job now runs
+  `make notices-check`, so a dependency bump that leaves the notices stale
+  fails its pull request: #25 had passed CI with them stale.
 
 ### Deprecated
 
