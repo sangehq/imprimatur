@@ -11,7 +11,6 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/pem"
-	"io/fs"
 	"math/big"
 	"strings"
 	"testing"
@@ -217,16 +216,17 @@ func TestAppleOffAMacTrustsOnlyAppleByDefault(t *testing.T) {
 }
 
 func TestEmbeddedAppleCertificatesMatchTheirPins(t *testing.T) {
-	names, err := fs.Glob(appleCertFS, "applecerts/*.pem")
-	if err != nil {
-		t.Fatal(err)
+	if len(appleCertPEM) != 3 || len(appleCertSHA256) != 3 {
+		t.Fatalf("want 3 embedded certificates and 3 pins, got %d and %d", len(appleCertPEM), len(appleCertSHA256))
 	}
-	if len(names) != 3 || len(appleCertSHA256) != 3 {
-		t.Fatalf("want 3 embedded certificates and 3 pins, got %d and %d", len(names), len(appleCertSHA256))
-	}
-	for _, n := range names {
-		b, _ := appleCertFS.ReadFile(n)
-		blk, _ := pem.Decode(b)
+	for n, text := range appleCertPEM {
+		if _, ok := appleCertSHA256[n]; !ok {
+			t.Fatalf("%s is embedded with no pin", n)
+		}
+		blk, _ := pem.Decode([]byte(text))
+		if blk == nil {
+			t.Fatalf("%s is not PEM", n)
+		}
 		sum := sha256.Sum256(blk.Bytes)
 		if got := hex.EncodeToString(sum[:]); got != appleCertSHA256[n] {
 			t.Errorf("%s: SHA-256 %s, pinned %s", n, got, appleCertSHA256[n])

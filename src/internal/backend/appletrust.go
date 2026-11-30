@@ -3,7 +3,6 @@ package backend
 import (
 	"crypto/sha256"
 	"crypto/x509"
-	"embed"
 	"encoding/hex"
 	"encoding/pem"
 	"fmt"
@@ -23,8 +22,7 @@ import (
 //	applecerts/developer-id-ca-g2.pem   Developer ID Certification Authority, OU G2 (until 2031-09-17)
 //	  SHA-256 F16CD3C54C7F83CEA4BF1A3E6A0819C8AAA8E4A1528FD144715F350643D2DF3A
 //
-//go:embed applecerts/*.pem
-var appleCertFS embed.FS
+// The PEM text is in applecerts.go (appleCertPEM), under the names above.
 
 // appleCertSHA256 pins each embedded file; embeddedAppleTrust refuses one
 // that differs, and a test checks the same list.
@@ -55,11 +53,11 @@ func mustAppleTrust() appleTrustStore {
 
 func embeddedAppleTrust() (appleTrustStore, error) {
 	load := func(name string) (*x509.Certificate, error) {
-		b, err := appleCertFS.ReadFile(name)
-		if err != nil {
-			return nil, err
+		text, ok := appleCertPEM[name]
+		if !ok {
+			return nil, fmt.Errorf("%s is not embedded", name)
 		}
-		blk, _ := pem.Decode(b)
+		blk, _ := pem.Decode([]byte(text))
 		if blk == nil || blk.Type != "CERTIFICATE" {
 			return nil, fmt.Errorf("%s is not a PEM certificate", name)
 		}

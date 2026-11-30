@@ -75,7 +75,7 @@ impr profile edit acme-mac \
   first organisational unit), must chain to Apple Root CA through a Developer ID Certification Authority
   (G1 or G2), must carry the code-signing extended key usage, and must be within its validity period. Apple's
   three public certificates are embedded in impr with their SHA-256 fingerprints
-  (`src/internal/backend/applecerts/`, copied from anchore/quill v0.7.1, which took them from
+  (`src/internal/backend/applecerts.go`, kept as Go source because the publish policy refuses `*.pem` files; copied from anchore/quill v0.7.1, which took them from
   apple.com/certificateauthority), and the `.p12`'s own chain is not trusted: a self-signed certificate, or
   one from any other CA, is refused. The G1 CA expires on 2027-02-01, so a certificate it issued stops
   verifying then; G2 runs to 2031-09-17.
