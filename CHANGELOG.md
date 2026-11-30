@@ -151,7 +151,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `golang.org/x/crypto` is at v0.52.0 (was v0.46.0; Dependabot #25), with
   `third-party-notices-go.md` regenerated. CI's lint job now runs
   `make notices-check`, so a dependency bump that leaves the notices stale
-  fails its pull request: #25 had passed CI with them stale.
+  fails its pull request: #25 had passed CI with them stale. The notices
+  now list the modules of every release target in `build/targets.txt`, not
+  only the host's: `golang.org/x/sys` is compiled into the macOS and Windows
+  binaries and not the Linux one, so a listing made on a Mac failed on Linux.
 
 ### Deprecated
 

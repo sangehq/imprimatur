@@ -389,6 +389,27 @@ func TestCIChecksTheGoModuleNotices(t *testing.T) {
 	t.Error("ci.yml never runs `make notices-check`: a dependency bump with stale third-party-notices-go.md would pass CI")
 }
 
+// TestNoticesListEveryReleaseTarget: the notices cover what every released
+// binary compiles, not what the host compiles. golang.org/x/sys is in the macOS
+// and Windows builds and not the Linux one, so a host-only listing made on a Mac
+// failed CI on Linux (sangehq/imprimatur#28, 2026-11-30).
+func TestNoticesListEveryReleaseTarget(t *testing.T) {
+	root := repoRoot(t)
+	targets := targetsFile(readFile(t, filepath.Join(root, "build", "targets.txt")))
+	atLeast(t, "build/targets.txt targets", len(targets), 3)
+	mk := readFile(t, filepath.Join(root, "Makefile"))
+	m := regexp.MustCompile(`(?m)^NOTICES_LIST\s*:=((?:.*\\\n)*.*)$`).FindStringSubmatch(mk)
+	if m == nil {
+		t.Fatal("Makefile defines no NOTICES_LIST")
+	}
+	def := m[1]
+	for _, want := range []string{"build/targets.txt", "GOOS=", "GOARCH=", "list -deps"} {
+		if !strings.Contains(def, want) {
+			t.Errorf("NOTICES_LIST lacks %q: it must list the modules of every target in build/targets.txt, not only the host's", want)
+		}
+	}
+}
+
 // TestReleaseRunsOnAVersionTagOrOnRequest: a pushed vX.Y.Z tag, or a dispatch
 // naming one, publishes through the shared go-release.yml; nothing else does.
 func TestReleaseRunsOnAVersionTagOrOnRequest(t *testing.T) {
