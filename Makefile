@@ -103,8 +103,13 @@ fuzz: ## run every Fuzz function for FUZZTIME each (default 30s)
 vuln: ## report known vulnerabilities in the code paths impr uses (govulncheck)
 	$(GO) run $(GOVULNCHECK) ./...
 
-# The listing gonotices reads on stdin: the modules ./cmd/impr compiles (gonotices.ListFormat).
-NOTICES_LIST := $(GO) list -deps -f '{{if .Module}}{{if not .Module.Main}}{{.Module.Path}}{{"\t"}}{{.Module.Version}}{{"\t"}}{{.Module.Dir}}{{end}}{{end}}' $(PKG)
+# The listing gonotices reads on stdin: the modules ./cmd/impr compiles (gonotices.ListFormat),
+# for every release target in build/targets.txt, not only the host. golang.org/x/sys is compiled
+# into the macOS and Windows binaries and not the Linux one, so a host-only listing made on a Mac
+# failed CI on Linux (2026-11-30). gonotices.Parse drops the repeats.
+NOTICES_LIST := grep -E '^[a-z]' build/targets.txt | while read -r os arch _; do \
+	  GOOS=$$os GOARCH=$$arch $(GO) list -deps -f '{{if .Module}}{{if not .Module.Main}}{{.Module.Path}}{{"\t"}}{{.Module.Version}}{{"\t"}}{{.Module.Dir}}{{end}}{{end}}' $(PKG) || exit 1; \
+	done
 
 notices: ## rewrite third-party-notices-go.md from the Go modules ./cmd/impr compiles (module cache)
 	$(NOTICES_LIST) | $(GO) run ./internal/tools/gonotices -root .. -goroot "$$(go env GOROOT)"

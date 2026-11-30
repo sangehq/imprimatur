@@ -20,6 +20,10 @@ import (
 // File is the notices file, relative to the repository root.
 const File = "third-party-notices-go.md"
 
+// Stdlib is the section name of the Go standard library and runtime, whose
+// folder is GOROOT.
+const Stdlib = "Go standard library and runtime"
+
 // Module is one module compiled into the program, with the folder that holds
 // its source (the module cache, or GOROOT for the standard library).
 type Module struct {
@@ -72,7 +76,7 @@ func Parse(r io.Reader, goroot string) ([]Module, error) {
 		mods = append(mods, m)
 	}
 	sort.Slice(mods, func(i, j int) bool { return mods[i].Path < mods[j].Path })
-	return append([]Module{{Path: "Go standard library and runtime", Dir: goroot}}, mods...), nil
+	return append([]Module{{Path: Stdlib, Dir: goroot}}, mods...), nil
 }
 
 // Read reads each module's licence files from its root, sorted by name. A
@@ -95,6 +99,15 @@ func Read(mods []Module) ([]Notice, error) {
 			}
 			n.Files = append(n.Files, LicenceFile{Name: e.Name(), Text: string(b)})
 		}
+		if m.Path == Stdlib {
+			f, err := stdlibLicence(m.Dir, n.Files)
+			if err != nil {
+				return nil, err
+			}
+			if f != nil {
+				n.Files = append(n.Files, *f)
+			}
+		}
 		if len(n.Files) == 0 {
 			return nil, fmt.Errorf("%s %s has no licence file at its root (%s)", m.Path, m.Version, m.Dir)
 		}
@@ -102,6 +115,25 @@ func Read(mods []Module) ([]Notice, error) {
 		out = append(out, n)
 	}
 	return out, nil
+}
+
+// stdlibLicence returns Go's LICENSE when GOROOT itself lacks it, or nil when
+// files already holds it. The official Go download keeps LICENSE in GOROOT;
+// Homebrew's keeps it one level up (Cellar/go/<version>/LICENSE beside
+// libexec/), so a file generated on a Mac left Go's own licence out until
+// CI's official Go noticed (sangehq/imprimatur#28, 2026-11-30). Neither place
+// holding it is an error: the standard library's licence must ship.
+func stdlibLicence(goroot string, files []LicenceFile) (*LicenceFile, error) {
+	for _, f := range files {
+		if f.Name == "LICENSE" {
+			return nil, nil
+		}
+	}
+	b, err := os.ReadFile(filepath.Join(filepath.Dir(goroot), "LICENSE")) //nolint:gosec // G304: Go's licence beside GOROOT
+	if err != nil {
+		return nil, fmt.Errorf("%s: no LICENSE in %s or its parent folder", Stdlib, goroot)
+	}
+	return &LicenceFile{Name: "LICENSE", Text: string(b)}, nil
 }
 
 // Render writes the notices file. The same notices always give the same
