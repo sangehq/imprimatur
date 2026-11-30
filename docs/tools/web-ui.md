@@ -13,9 +13,14 @@ impr serve --no-web         # the API alone, as before this UI existed
 impr serve --verbose        # log page views too, not only changes
 ```
 
-- **The address.** 127.0.0.1, port 7823 by default. When 7823 is taken it tries the next 20 ports, then any
-  free port, and prints the address it bound. `--port` pins one and fails rather than serve elsewhere;
-  `--port 0` takes any free port. The web UI is never offered to other machines, whatever `server.listen`
+- **The address.** 127.0.0.1, port 7823 by default. When 7823 is taken it takes a port the OS picks and
+  prints the address it bound. It does not try 7824 and up: the OS picks from its ephemeral range (49152
+  and up on macOS and Windows, 32768 and up on Linux), which holds none of the sange-family ports.
+  `--port` pins one and fails rather than serve elsewhere; `--port 0` takes any free port.
+- **What holds a taken port.** `impr serve` asks the port's `/healthz` and names it: authama, sange
+  (which answers `ok`), another imprimatur, or another program, with the command that shows its
+  process, as in `web       port 7823 is in use by authama (see its process with
+  lsof -nP -iTCP:7823 -sTCP:LISTEN); listening on 52114 instead`. The web UI is never offered to other machines, whatever `server.listen`
   says. The three sange projects use fixed, distinct defaults: sange 7821, authama 7822, imprimatur 7823.
 - **No API token needed.** The web UI signs in with a one-time link. The API answers 401 to any call
   without a token, as it always did, and `impr serve --no-web` with no token or inbound endpoint is still

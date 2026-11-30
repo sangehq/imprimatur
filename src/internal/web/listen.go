@@ -14,51 +14,45 @@ import (
 // owner decision 2026-11-25).
 const DefaultPort = 7823
 
-// DefaultPortAttempts bounds how far past a taken default port Listen looks.
+// DefaultPortAttempts is what impr serve passes as Listen's attempts. Listen
+// no longer counts ports with it: any value of 1 or more takes the OS-picked
+// fallback.
 const DefaultPortAttempts = 20
 
 // ListenFunc is net.Listen's signature, so the fallback is tested without
 // binding a socket.
 type ListenFunc func(network, address string) (net.Listener, error)
 
-// Listen binds host:port. Unpinned, a taken port moves to the next one up, for
-// attempts ports in all, and then to any free port: the caller prints the
-// address actually bound. Pinned (--port), a taken port is an error, because
-// serving elsewhere would leave whatever was pointed at that port talking to
-// something else. Any error but "address in use" stops at once.
+// Listen binds host:port. Unpinned, a taken port moves straight to a port the
+// OS picks, and the caller prints the address actually bound. It does not try
+// the ports above: the sange-family tools have fixed ports side by side
+// (sange 7821, authama 7822, imprimatur 7823), and the OS picks from its
+// ephemeral range (49152 and up on macOS and Windows, 32768 and up on Linux),
+// which holds none of them. Pinned (--port), a taken port is an error,
+// because serving elsewhere would leave whatever was pointed at that port
+// talking to something else. Any error but "address in use" stops at once.
+// attempts < 1 means one try with no fallback; any other value allows it.
 func Listen(listen ListenFunc, host string, port int, pinned bool, attempts int) (net.Listener, error) {
 	if listen == nil {
 		listen = net.Listen
 	}
-	if attempts < 1 || pinned || port == 0 {
-		attempts = 1
+	ln, err := listen("tcp", net.JoinHostPort(host, strconv.Itoa(port)))
+	if err == nil {
+		return ln, nil
 	}
-	var first error
-	for i := 0; i < attempts; i++ {
-		p := port + i
-		if p > 65535 {
-			break
-		}
-		ln, err := listen("tcp", net.JoinHostPort(host, strconv.Itoa(p)))
-		if err == nil {
-			return ln, nil
-		}
-		if first == nil {
-			first = err
-		}
-		if !IsAddrInUse(err) {
-			return nil, err
-		}
-		if pinned {
-			return nil, fmt.Errorf("port %d is already in use; pick another with --port, or leave --port out to take the next free one: %w", p, err)
-		}
+	if !IsAddrInUse(err) {
+		return nil, err
 	}
-	if attempts > 1 {
-		if ln, err := listen("tcp", net.JoinHostPort(host, "0")); err == nil {
-			return ln, nil
-		}
+	if pinned {
+		return nil, fmt.Errorf("port %d is already in use; pick another with --port, or leave --port out to take a free one: %w", port, err)
 	}
-	return nil, fmt.Errorf("ports %d-%d are all in use: %w", port, port+attempts-1, first)
+	if port == 0 || attempts < 1 {
+		return nil, fmt.Errorf("port %d is in use: %w", port, err)
+	}
+	if ln, anyErr := listen("tcp", net.JoinHostPort(host, "0")); anyErr == nil {
+		return ln, nil
+	}
+	return nil, fmt.Errorf("port %d is in use and no free port was given: %w", port, err)
 }
 
 // IsAddrInUse reports whether a listen error means the port is taken.

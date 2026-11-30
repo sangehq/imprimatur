@@ -19,6 +19,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -90,7 +91,7 @@ func cmdServe(ctx context.Context, a *App, args []string) (int, error) {
 	if p.on("check-config") {
 		a.say("server    config ok: %d token(s), %d inbound endpoint(s), %d root(s), sign %v", len(cfg.Server.Tokens), len(cfg.Server.Inbound), len(cfg.Server.Roots), cfg.Server.AllowSign)
 		if !noWeb {
-			a.say("web       the web UI starts on 127.0.0.1:%d (or the next free port); the API answers 401 to any call without a token", port)
+			a.say("web       the web UI starts on 127.0.0.1:%d (or a port the OS picks when it is taken); the API answers 401 to any call without a token", port)
 		}
 		return 0, nil
 	}
@@ -131,11 +132,19 @@ func cmdServe(ctx context.Context, a *App, args []string) (int, error) {
 				running = nil
 			}
 			if running == nil {
+				wanted := net.JoinHostPort("127.0.0.1", strconv.Itoa(port))
 				if wln, err = web.Listen(nil, "127.0.0.1", port, pinned, web.DefaultPortAttempts); err != nil {
-					a.say("web       not started: %v", err)
+					if port != 0 && web.IsAddrInUse(err) {
+						a.say("web       not started: %v; %s", err, web.PortTakenHint(wanted))
+					} else {
+						a.say("web       not started: %v", err)
+					}
 					wln = nil
 				} else {
 					defer func() { _ = wln.Close() }()
+					if got, err := boundPort(wln); err == nil && port != 0 && got != port {
+						a.say("web       %s; listening on %d instead", web.PortTakenHint(wanted), got)
+					}
 				}
 			}
 		}

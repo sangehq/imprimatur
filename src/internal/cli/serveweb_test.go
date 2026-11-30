@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/cookiejar"
+	"net/http/httptest"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -350,4 +351,23 @@ func TestATokenRevokedFromTheCLIStopsInTheWebUI(t *testing.T) {
 	if _, r := signIn(); r.StatusCode != http.StatusUnauthorized {
 		t.Fatalf("the revoked token signed in: %d", r.StatusCode)
 	}
+}
+
+// A pinned web port held by another program is reported by name: the API
+// still starts, and the log says what holds the port and how to see it.
+func TestServeNamesWhatHoldsAPinnedPort(t *testing.T) {
+	authama := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`{"app":"authama","instance":"x"}`))
+	}))
+	t.Cleanup(authama.Close)
+	_, port, _ := net.SplitHostPort(strings.TrimPrefix(authama.URL, "http://"))
+	h := newHarness(t)
+	sv := startServe(t, h, "--listen", "127.0.0.1:0", "--port", port, "--no-open")
+	want := "port " + port + " is in use by authama (see its process with `lsof -nP -iTCP:" + port + " -sTCP:LISTEN`)"
+	for deadline := time.Now().Add(15 * time.Second); time.Now().Before(deadline); time.Sleep(50 * time.Millisecond) {
+		if strings.Contains(sv.errOut.String(), want) {
+			return
+		}
+	}
+	t.Fatalf("the log does not name the holder %q:\n%s", want, sv.errOut)
 }

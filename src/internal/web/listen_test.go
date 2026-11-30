@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net"
 	"strconv"
+	"strings"
 	"syscall"
 	"testing"
 )
@@ -23,26 +24,20 @@ func fakeListen(taken map[int]bool, tried *[]string) ListenFunc {
 	}
 }
 
-// The default port falls back to the next free one, then to any free port; a
-// pinned port fails when taken (owner decision 2026-11-25).
+// A taken default port moves straight to a port the OS picks, never to the
+// ports above it (7824 and up sit beside the sange-family ports, and the OS
+// picks from its ephemeral range, which holds none of them); a pinned port
+// fails when taken (owner decision 2026-11-25).
 func TestListenFallsBackUnlessPinned(t *testing.T) {
 	if DefaultPort != 7823 {
 		t.Fatalf("DefaultPort is %d; imprimatur's is 7823 (authama 7822, sange 7821)", DefaultPort)
 	}
 	var tried []string
-	if _, err := Listen(fakeListen(map[int]bool{7823: true, 7824: true}, &tried), "127.0.0.1", 7823, false, DefaultPortAttempts); err != nil {
+	if _, err := Listen(fakeListen(map[int]bool{7823: true}, &tried), "127.0.0.1", 7823, false, DefaultPortAttempts); err != nil {
 		t.Fatal(err)
 	}
-	if tried[len(tried)-1] != "127.0.0.1:7825" {
-		t.Fatalf("tried %v", tried)
-	}
-	tried = nil
-	all := map[int]bool{}
-	for p := 7823; p < 7823+DefaultPortAttempts; p++ {
-		all[p] = true
-	}
-	if _, err := Listen(fakeListen(all, &tried), "127.0.0.1", 7823, false, DefaultPortAttempts); err != nil || tried[len(tried)-1] != "127.0.0.1:0" {
-		t.Fatalf("a full range did not take any free port: %v %v", err, tried)
+	if strings.Join(tried, ",") != "127.0.0.1:7823,127.0.0.1:0" {
+		t.Fatalf("tried %v, want the port and then an OS-picked one", tried)
 	}
 	tried = nil
 	_, err := Listen(fakeListen(map[int]bool{7900: true}, &tried), "127.0.0.1", 7900, true, DefaultPortAttempts)
