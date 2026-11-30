@@ -373,6 +373,22 @@ func TestCIHasNoPushTriggerAndOneWeeklyCron(t *testing.T) {
 	atLeast(t, "ci.yml triggers", len(triggers(text)), 3)
 }
 
+// TestCIChecksTheGoModuleNotices: ci.yml runs `make notices-check`, so a
+// dependency bump that leaves third-party-notices-go.md stale cannot pass CI.
+// sangehq/imprimatur#25 (Dependabot, golang.org/x/crypto 0.52.0) went green on
+// 2026-11-30 with stale notices because only scripts/test-all.sh ran the check.
+func TestCIChecksTheGoModuleNotices(t *testing.T) {
+	text := readFile(t, filepath.Join(repoRoot(t), ".github", "workflows", "ci.yml"))
+	runs := regexp.MustCompile(`(?m)^\s*run:\s*(.+)$`).FindAllStringSubmatch(text, -1)
+	atLeast(t, "ci.yml run steps", len(runs), 5)
+	for _, r := range runs {
+		if strings.TrimSpace(r[1]) == "make notices-check" {
+			return
+		}
+	}
+	t.Error("ci.yml never runs `make notices-check`: a dependency bump with stale third-party-notices-go.md would pass CI")
+}
+
 // TestReleaseRunsOnAVersionTagOrOnRequest: a pushed vX.Y.Z tag, or a dispatch
 // naming one, publishes through the shared go-release.yml; nothing else does.
 func TestReleaseRunsOnAVersionTagOrOnRequest(t *testing.T) {
