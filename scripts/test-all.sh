@@ -86,7 +86,11 @@ echo "== the committed tree builds"
 # an export of HEAD as well as the working tree. Commit before trusting it.
 export_dir="$tmp/head"
 mkdir -p "$export_dir"
-git archive HEAD | tar -x -C "$export_dir"
+# Through a file, not a pipe: under pipefail a reader that stops early makes
+# git archive die of SIGPIPE, and one post-merge run on 2026-11-30 exited 141
+# here (not reproduced in 180 runs since; the file form cannot hit it).
+git archive -o "$tmp/head.tar" HEAD
+tar -xf "$tmp/head.tar" -C "$export_dir"
 files=$(find "$export_dir/src" -name '*.go' | wc -l | tr -d ' ')
 if [ "$files" -lt 100 ]; then echo "exported $files Go files from HEAD, want at least 100"; exit 1; fi
 go -C "$export_dir/src" vet ./...
