@@ -79,6 +79,19 @@ if [ -n "$out" ]; then echo "not gofmt-clean:"; echo "$out"; exit 1; fi
 echo "== go vet"
 go -C src vet ./...
 
+echo "== the committed tree builds"
+# CI sees only what git tracks. A file the build needs but .gitignore hides
+# (the Apple CA certificates under backend/applecerts/ matched *.pem on
+# 2026-11-25, and #24's CI failed on it) builds here and fails there, so vet
+# an export of HEAD as well as the working tree. Commit before trusting it.
+export_dir="$tmp/head"
+mkdir -p "$export_dir"
+git archive HEAD | tar -x -C "$export_dir"
+files=$(find "$export_dir/src" -name '*.go' | wc -l | tr -d ' ')
+if [ "$files" -lt 100 ]; then echo "exported $files Go files from HEAD, want at least 100"; exit 1; fi
+go -C "$export_dir/src" vet ./...
+echo "HEAD export: $files Go files vet clean"
+
 echo "== golangci-lint"
 (cd src && golangci-lint run ./...)
 
