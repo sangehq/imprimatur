@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `impr tools install NAME...` and `impr tools uninstall [NAME...]` put a
+  missing signing tool on the host with its package manager, on Windows
+  (winget, e.g. the Windows SDK for `signtool`), macOS (Homebrew, or
+  `xcode-select --install` for `xcrun` and `lipo`) and Linux (`apt-get` or
+  `dnf`, as root). Each runs one fixed command per catalogued package, after
+  you type `yes` (or `--yes`), and never accepts an agreement for you;
+  `--dry-run` prints it. Uninstall removes only what install recorded.
+  `winget`, `brew`, `apt-get`, `dnf` and `xcode-select` join the tool
+  allow-list in those exact forms only. `impr tools list` names the install
+  command for a missing tool. See docs/tools/tools.md.
 - A release signs and notarises macOS binaries from Windows and Linux too, as
   the PowerShell line's GoReleaser template did (O-140, design ID-36): signing
   with anchore/quill's code-signing packages from the profile's `.p12`, and
@@ -174,6 +184,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A command fed from `/dev/null` (a script's `impr ... </dev/null`) is no
+  longer taken for a person at a terminal: the null device is a character
+  device too, so impr asked a question nobody could answer instead of
+  refusing at once.
 - **A taken web port's holder is named by asking `/healthz` for JSON.** sange now answers `{"app":"sange"}` to `Accept: application/json`, so `impr serve` names it as it does authama. A plain `ok` no longer counts as sange: older sange builds and many other programs answer that, and it is reported as "an older sange, or another program answering ok". `docs/tools/web-ui.md` also puts the "never offered to other machines" sentence back under the address, where it belongs.
 
 ## [0.2.0] - 2026-11-18

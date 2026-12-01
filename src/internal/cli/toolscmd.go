@@ -9,7 +9,7 @@ import (
 	"github.com/sangehq/imprimatur/src/internal/execx"
 )
 
-var toolsFlags = flagSpec{"json": boolFlag, "strict": boolFlag}
+var toolsFlags = flagSpec{"json": boolFlag, "strict": boolFlag, "yes": boolFlag, "dry-run": boolFlag}
 
 // ToolRow is one tool in `impr tools list --json`.
 type ToolRow struct {
@@ -48,7 +48,7 @@ func (a *App) toolRows() []ToolRow {
 	return rows
 }
 
-func cmdTools(_ context.Context, a *App, args []string) (int, error) {
+func cmdTools(ctx context.Context, a *App, args []string) (int, error) {
 	p, err := parse(args, toolsFlags)
 	if err != nil {
 		return 0, err
@@ -73,6 +73,10 @@ func cmdTools(_ context.Context, a *App, args []string) (int, error) {
 				state = "pinned " + t.SHA256[:12]
 			case t.Path != "":
 				state = "unpinned, from PATH"
+			default:
+				if src, ok := execx.Catalog[t.Name][a.GOOS]; ok && len(src.Packages) > 0 && src.Instead == "" {
+					state += " (impr tools install " + t.Name + ")"
+				}
 			}
 			a.say("%-13s %-40s %s", t.Name, t.Path, state)
 		}
@@ -100,6 +104,11 @@ func cmdTools(_ context.Context, a *App, args []string) (int, error) {
 		_, _ = fmt.Fprintln(a.Stdout, value)
 		a.say("tools     to pin it: impr config set tools.%s '%s'", name, value)
 		return 0, nil
+	case "install":
+		return a.toolsInstall(ctx, p, p.pos[1:])
+	case "uninstall":
+		return a.toolsUninstall(ctx, p, p.pos[1:])
 	}
-	return 0, contract.New(contract.Usage, "unknown tools subcommand %q", sub).WithFix("impr tools list", "impr tools pin NAME")
+	return 0, contract.New(contract.Usage, "unknown tools subcommand %q", sub).
+		WithFix("impr tools list", "impr tools pin NAME", "impr tools install NAME...", "impr tools uninstall [NAME...]")
 }

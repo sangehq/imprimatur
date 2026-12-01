@@ -18,8 +18,8 @@ func TestAllowListIsExactly(t *testing.T) {
 	// Test-AppLockerPolicy script, checked byte for byte (powershell.go).
 	// openssl joined 2026-11-16 for the macOS .p12 re-wrap, in two pkcs12 forms
 	// with passwords from the environment only (openssl.go).
-	want := []string{"az", "certutil", "codesign", "cosign", "ditto", "git", "go", "gpg", "lipo", "minisign", "openssl", "osslsigncode", "powershell", "secret-tool", "security",
-		"signtool", "spctl", "ssh-keygen", "xcrun"}
+	want := []string{"apt-get", "az", "brew", "certutil", "codesign", "cosign", "ditto", "dnf", "git", "go", "gpg", "lipo", "minisign", "openssl", "osslsigncode", "powershell", "secret-tool", "security",
+		"signtool", "spctl", "ssh-keygen", "winget", "xcode-select", "xcrun"}
 	if got := Names(); !slices.Equal(got, want) {
 		t.Fatalf("allow-list %v, want %v", got, want)
 	}

@@ -68,6 +68,9 @@ type App struct {
 	stdinLines *bufio.Reader
 	// Notifier replaces the desktop notifier; tests give it a recorder.
 	Notifier *notifykit.Notifier
+	// Geteuid is the effective user id (nil: the process's). impr tools
+	// install refuses a root-only package manager when it is not 0.
+	Geteuid func() int
 }
 
 // Main runs impr with the real host and returns the exit code.
@@ -607,7 +610,7 @@ func init() {
 		"build":      {cmdBuild, "Cross-compiles a Go module into build/ and writes its build manifest.", "build.md"},
 		"init":       {cmdInit, "Sets a project up for impr build: its targets, and its build output out of git.", "init.md"},
 		"release":    {cmdRelease, "Builds, signs and verifies in one step; never tags, pushes or publishes.", "release.md"},
-		"tools":      {cmdTools, "Lists the external tools impr may run, and pins one by its digest.", "config.md"},
+		"tools":      {cmdTools, "Lists the external tools impr may run, pins one by its digest, and installs or uninstalls them.", "tools.md"},
 		"audit":      {cmdAudit, "Reads, checks and anchors impr's hash-chained audit trail.", "audit.md"},
 		"notify":     {cmdNotify, "Sends and checks desktop notifications.", "notify.md"},
 		"secret":     {cmdSecret, "Stores signing secrets in the OS secret store and lists their references.", "secret.md"},
@@ -756,9 +759,20 @@ func systemDir(a *App) string {
 }
 
 // stdinIsTerminal reports whether stdin is a terminal, not a pipe or file.
-func stdinIsTerminal() bool {
-	st, err := os.Stdin.Stat()
-	return err == nil && st.Mode()&os.ModeCharDevice != 0 && os.Getenv("CI") == ""
+func stdinIsTerminal() bool { return isTerminal(os.Stdin) && os.Getenv("CI") == "" }
+
+// isTerminal is whether f is a terminal: a character device that is not the
+// null device, which is one too, so `impr ... </dev/null` from a script is not
+// taken for a person at a terminal.
+func isTerminal(f *os.File) bool {
+	st, err := f.Stat()
+	if err != nil || st.Mode()&os.ModeCharDevice == 0 {
+		return false
+	}
+	if null, err := os.Stat(os.DevNull); err == nil && os.SameFile(st, null) {
+		return false
+	}
+	return true
 }
 
 func cmdMenu(ctx context.Context, a *App, args []string) (int, error) {
