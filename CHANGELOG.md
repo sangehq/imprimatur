@@ -188,6 +188,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   longer taken for a person at a terminal: the null device is a character
   device too, so impr asked a question nobody could answer instead of
   refusing at once.
+- **A taken web port's holder is named by asking `/healthz` for JSON.** sange now answers `{"app":"sange"}` to `Accept: application/json`, so `impr serve` names it as it does authama. A plain `ok` no longer counts as sange: older sange builds and many other programs answer that, and it is reported as "an older sange, or another program answering ok". `docs/tools/web-ui.md` also puts the "never offered to other machines" sentence back under the address, where it belongs.
 
 ## [0.2.0] - 2026-11-18
 
