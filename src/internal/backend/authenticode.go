@@ -321,7 +321,7 @@ func (a *Authenticode) check(ctx context.Context, art Artifact, p profile.Profil
 		out := r.Output()
 		untrustedRoot := untrustedRootOnly(out)
 		if !p.HasPurpose(profile.PurposeTest) || !untrustedRoot {
-			return "", contract.New(contract.VerifyFailed, "the signature on %s did not verify", art.Rel).WithDetails(firstLine(out))
+			return "", contract.New(contract.VerifyFailed, "the signature on %s did not verify", art.Rel).WithDetails(verifyError(out))
 		}
 		// The allowance stands on the pin: a subject is a name anyone can put
 		// in a self-signed certificate (old security finding 2).
@@ -339,6 +339,26 @@ func fileExists(p string) bool {
 	}
 	st, err := os.Stat(p)
 	return err == nil && !st.IsDir()
+}
+
+// verifyError is the line of a failing verify that says why: signtool's
+// "SignTool Error: ...", joined with its wrapped continuation, else the first
+// non-empty line. signtool's first line is only "File: <path>".
+func verifyError(out string) string {
+	lines := strings.Split(strings.ReplaceAll(out, "\r", ""), "\n")
+	for i, l := range lines {
+		if strings.HasPrefix(strings.TrimSpace(l), "SignTool Error:") {
+			msg := strings.TrimSpace(l)
+			for _, next := range lines[i+1:] {
+				if !strings.HasPrefix(next, "\t") && !strings.HasPrefix(next, "  ") {
+					break
+				}
+				msg += " " + strings.TrimSpace(next)
+			}
+			return msg
+		}
+	}
+	return firstLine(out)
 }
 
 func firstLine(s string) string {
@@ -414,8 +434,11 @@ var untrustedRootMessages = []string{
 // untrustedRootOnly reports whether a failing verify's output is an
 // untrusted root and nothing worse: no digest mismatch, no bad signature, no
 // expiry or revocation.
+// signtool wraps its messages over lines ("...terminated in a root" then
+// "\tcertificate which is not trusted..."), so whitespace is collapsed first;
+// measured on Windows 11 ARM64, 2026-12-01.
 func untrustedRootOnly(out string) bool {
-	low := strings.ToLower(out)
+	low := strings.ToLower(strings.Join(strings.Fields(out), " "))
 	for _, bad := range []string{"mismatch", "invalid", "revoked", "expired", "bad signature", "not signed", "no signature"} {
 		if strings.Contains(low, bad) {
 			return false
