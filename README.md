@@ -87,6 +87,7 @@ else is in the [documentation](#documentation) below.
 - [`impr cert list`](docs/tools/cert.md) — the certificates and keys profiles use, with expiry
 - [`impr rules`](docs/tools/rules.md) — AppLocker and WDAC supplemental policies from a request or from signed files
 - [`impr doctor`](docs/tools/doctor.md) — a health report of profiles and host capability
+- [`impr tools`](docs/tools/tools.md) — the external tools impr runs: list, pin, and install or uninstall them on Windows, macOS and Linux
 - [`impr menu`](docs/tools/menu.md) — the interactive menu, for a person at a terminal
 - [`impr completion`](docs/tools/completion.md) — tab completion for bash, zsh, fish and PowerShell
 - [`impr install`](docs/tools/install.md) — install, uninstall and `impr path`

@@ -48,7 +48,7 @@ The system config can lock dotted keys:
   ```bash
   impr tools pin gpg                    # prints {"path": …, "sha256": …} for the gpg PATH finds
   impr config set tools.gpg '{"path":"/opt/homebrew/Cellar/gnupg/2.4.7/bin/gpg","sha256":"…"}'
-  impr tools list                       # each tool: path, digest, pinned or from PATH
+  impr tools list                       # each tool: path, digest, pinned or from PATH (docs/tools/tools.md)
   ```
 
   A pinned tool is never looked up on PATH, and a file whose digest no longer matches is refused before

@@ -41,6 +41,11 @@ var Allowed = map[string]string{
 	"az":           "whether the Azure CLI is signed in before Artifact Signing (az account show only)",
 	"powershell":   "impr rules: Test-AppLockerPolicy and ConvertFrom-CIPolicy through impr's own embedded scripts only (Windows)",
 	"openssl":      "re-wrap a macOS .p12 under a one-time password, so the real one never reaches a command line (two pkcs12 forms only)",
+	Winget:         "impr tools install/uninstall on Windows: the catalogued winget packages only",
+	Brew:           "impr tools install/uninstall on macOS: the catalogued Homebrew packages only",
+	AptGet:         "impr tools install/uninstall on Debian and Ubuntu, as root: the catalogued packages only",
+	Dnf:            "impr tools install/uninstall on Fedora and RHEL, as root: the catalogued packages only",
+	XcodeSelect:    "impr tools install xcrun/lipo on macOS: xcode-select --install only",
 }
 
 // gitForms are the only git command lines impr runs. status turns fsmonitor
@@ -151,6 +156,11 @@ func Check(c Cmd) error {
 			return err
 		}
 	}
+	if c.Tool == Winget || c.Tool == Brew || c.Tool == AptGet || c.Tool == Dnf || c.Tool == XcodeSelect {
+		if err := checkManager(c); err != nil {
+			return err
+		}
+	}
 	if c.Tool == "xcrun" && (len(c.Args) == 0 || !slices.Contains(xcrunTools, c.Args[0])) {
 		return fmt.Errorf("xcrun %s: %w (only %s)", strings.Join(c.Args, " "), ErrNotAllowed, strings.Join(xcrunTools, ", "))
 	}
@@ -185,6 +195,11 @@ var toolEnv = map[string][]string{
 	"powershell":  {"PSModulePath"},
 	"openssl":     {},
 	"lipo":        {"DEVELOPER_DIR"},
+	Brew:          {"HOMEBREW_*"}, // Homebrew's own settings (prefix, no-auto-update)
+	Winget:        {},
+	AptGet:        {"DEBIAN_FRONTEND"},
+	Dnf:           {},
+	XcodeSelect:   {},
 }
 
 // ChildEnv filters environ down to baseEnv and the tool's own names, then

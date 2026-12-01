@@ -68,6 +68,9 @@ type App struct {
 	stdinLines *bufio.Reader
 	// Notifier replaces the desktop notifier; tests give it a recorder.
 	Notifier *notifykit.Notifier
+	// Geteuid is the effective user id (nil: the process's). impr tools
+	// install refuses a root-only package manager when it is not 0.
+	Geteuid func() int
 }
 
 // Main runs impr with the real host and returns the exit code.
@@ -607,7 +610,7 @@ func init() {
 		"build":      {cmdBuild, "Cross-compiles a Go module into build/ and writes its build manifest.", "build.md"},
 		"init":       {cmdInit, "Sets a project up for impr build: its targets, and its build output out of git.", "init.md"},
 		"release":    {cmdRelease, "Builds, signs and verifies in one step; never tags, pushes or publishes.", "release.md"},
-		"tools":      {cmdTools, "Lists the external tools impr may run, and pins one by its digest.", "config.md"},
+		"tools":      {cmdTools, "Lists the external tools impr may run, pins one by its digest, and installs or uninstalls them.", "tools.md"},
 		"audit":      {cmdAudit, "Reads, checks and anchors impr's hash-chained audit trail.", "audit.md"},
 		"notify":     {cmdNotify, "Sends and checks desktop notifications.", "notify.md"},
 		"secret":     {cmdSecret, "Stores signing secrets in the OS secret store and lists their references.", "secret.md"},

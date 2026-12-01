@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `impr tools install NAME...` and `impr tools uninstall [NAME...]` put a
+  missing signing tool on the host with its package manager, on Windows
+  (winget, e.g. the Windows SDK for `signtool`), macOS (Homebrew, or
+  `xcode-select --install` for `xcrun` and `lipo`) and Linux (`apt-get` or
+  `dnf`, as root). Each runs one fixed command per catalogued package, after
+  you type `yes` (or `--yes`), and never accepts an agreement for you;
+  `--dry-run` prints it. Uninstall removes only what install recorded.
+  `winget`, `brew`, `apt-get`, `dnf` and `xcode-select` join the tool
+  allow-list in those exact forms only. `impr tools list` names the install
+  command for a missing tool. See docs/tools/tools.md.
 - A release signs and notarises macOS binaries from Windows and Linux too, as
   the PowerShell line's GoReleaser template did (O-140, design ID-36): signing
   with anchore/quill's code-signing packages from the profile's `.p12`, and
