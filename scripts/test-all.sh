@@ -20,8 +20,8 @@ echo "== web asset versions against sange and authama"
 # The three sange projects vendor one Tabler set (owner, 2026-11-25). Each
 # sibling is read from its origin/main, never its working tree. sange drift
 # fails, except Bootstrap, which sange builds at 5.3.9 from source while
-# tabler.min.js bundles 5.3.8; authama drift is a warning until its own
-# follow-up pull request.
+# tabler.min.js bundles 5.3.8; authama drift fails with no exception, since
+# authama pins the same set (sangehq/authama#237) and checks it against both.
 ours=$(grep -E '^[@a-z]' src/internal/web/assets/vendor/TABLER_VERSION | sed 's#^@tabler/icons-sprite #@tabler/icons #' | sort)
 pins=$(printf '%s\n' "$ours" | grep -c .)
 if [ "$pins" -lt 5 ]; then echo "read $pins pins from TABLER_VERSION, want at least 5"; exit 1; fi
@@ -52,15 +52,13 @@ fi
 if git -C "$sib/authama" rev-parse --verify -q origin/main >/dev/null 2>&1; then
   theirs=$(git -C "$sib/authama" show origin/main:src/internal/web/assets/vendor/TABLER_VERSION |
     grep -E '^[@a-z]' | sed 's#^@tabler/icons-sprite #@tabler/icons #' | sort)
+  n=$(printf '%s\n' "$theirs" | grep -c . || true)
+  if [ "$n" -lt 5 ]; then echo "read $n pins from authama's TABLER_VERSION, want at least 5"; exit 1; fi
   printf '%s\n' "$theirs" >"$tmp/authama"
   compare "$tmp/authama"
   drift=$(grep '^[<>]' "$tmp/diff" || true)
-  if [ -n "$drift" ]; then
-    echo "warning: authama vendors a different set until its follow-up pull request (< imprimatur, > authama):"
-    echo "$drift"
-  else
-    echo "authama: same set"
-  fi
+  if [ -n "$drift" ]; then echo "authama vendors a different set (< imprimatur, > authama):"; echo "$drift"; exit 1; fi
+  echo "authama: same set ($n pins)"
 else
   echo "skipped: no authama checkout with origin/main at $sib/authama"
 fi
