@@ -48,6 +48,11 @@ impr rules build/windows/tool.exe build/windows/core.dll --scope version --produ
   information when it has one (so the amd64 and arm64 builds of one program make one rule), else by its
   file name. `--scope version` without `--file-version` takes the lowest `FileVersion` among the files.
   `--name` defaults to the product, for every scope but `publisher`.
+- **AppLocker needs a trusted root.** AppLocker matches a publisher rule only when the file's signature
+  chains to a root the machine trusts; a file signed by a self-signed test certificate is denied until that
+  certificate is in the machine's Root and TrustedPublisher stores. WDAC pins the certificate itself and
+  needs no such trust. Checked on Windows 11 ARM64 on 2026-12-01: the signed file was allowed and an
+  unsigned copy denied under both, enforced.
 - **What it reads.** Instead of a `--request`, impr reads each named `.exe` or `.dll`'s Authenticode
   signature. It takes the publisher name in AppLocker's form (the subject's `O`, `L`, `S` and `C`,
   upper-cased, without the `CN`: `O=ACME LTD, L=LONDON, C=GB`) and the leaf's common name. It also takes the certificate WDAC

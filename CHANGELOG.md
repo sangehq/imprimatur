@@ -191,6 +191,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A test profile pinned by thumbprint no longer fails to verify on Windows:
+  `signtool verify` wraps its untrusted-root message over two lines, which
+  impr did not recognise, so `impr sign` signed the staged copy and then
+  refused it. A failing verify now names the `SignTool Error` line instead of
+  the `File:` line above it. Found on the Windows 11 ARM64 devbox, where
+  signing, AppLocker and WDAC enforcement were then checked end to end.
+
 - A command fed from `/dev/null` (a script's `impr ... </dev/null`) is no
   longer taken for a person at a terminal: the null device is a character
   device too, so impr asked a question nobody could answer instead of
