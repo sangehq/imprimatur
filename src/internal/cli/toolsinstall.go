@@ -251,7 +251,7 @@ func (a *App) reportInstall(p parsed, rows []InstallRow, skipped bool) (int, err
 				line += ": " + strings.Join(r.Command, " ")
 			}
 			if r.Note != "" && r.State != "installed" && r.State != "removed" {
-				line += " (" + r.Note + ")"
+				line += ": " + r.Note
 			}
 			a.say("tools     %-13s %s", r.Tool, line)
 		}

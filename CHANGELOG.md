@@ -182,6 +182,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   GO-2026-5052, which govulncheck reported on the path the off-Mac signer
   takes to read a `.p12` (`pkcs12.DecodeChain`). No release shipped v0.7.0.
 
+### Fixed
+
+- A command fed from `/dev/null` (a script's `impr ... </dev/null`) is no
+  longer taken for a person at a terminal: the null device is a character
+  device too, so impr asked a question nobody could answer instead of
+  refusing at once.
+
 ## [0.2.0] - 2026-11-18
 
 ### Security

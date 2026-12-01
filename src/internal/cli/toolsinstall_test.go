@@ -186,3 +186,24 @@ func TestToolsInstallFailureIsNotRecorded(t *testing.T) {
 		t.Fatal("a failed install was recorded")
 	}
 }
+
+// The null device is a character device too, so a script's </dev/null must
+// not read as a person at a terminal who could answer a question.
+func TestNullDeviceIsNotATerminal(t *testing.T) {
+	f, err := os.Open(os.DevNull)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = f.Close() }()
+	if isTerminal(f) {
+		t.Fatalf("%s was taken for a terminal", os.DevNull)
+	}
+	reg, err := os.CreateTemp(t.TempDir(), "f")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = reg.Close() }()
+	if isTerminal(reg) {
+		t.Fatal("a regular file was taken for a terminal")
+	}
+}

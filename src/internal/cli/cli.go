@@ -759,9 +759,20 @@ func systemDir(a *App) string {
 }
 
 // stdinIsTerminal reports whether stdin is a terminal, not a pipe or file.
-func stdinIsTerminal() bool {
-	st, err := os.Stdin.Stat()
-	return err == nil && st.Mode()&os.ModeCharDevice != 0 && os.Getenv("CI") == ""
+func stdinIsTerminal() bool { return isTerminal(os.Stdin) && os.Getenv("CI") == "" }
+
+// isTerminal is whether f is a terminal: a character device that is not the
+// null device, which is one too, so `impr ... </dev/null` from a script is not
+// taken for a person at a terminal.
+func isTerminal(f *os.File) bool {
+	st, err := f.Stat()
+	if err != nil || st.Mode()&os.ModeCharDevice == 0 {
+		return false
+	}
+	if null, err := os.Stat(os.DevNull); err == nil && os.SameFile(st, null) {
+		return false
+	}
+	return true
 }
 
 func cmdMenu(ctx context.Context, a *App, args []string) (int, error) {
