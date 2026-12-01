@@ -18,6 +18,14 @@ func TestPortHolder(t *testing.T) {
 				http.NotFound(w, r)
 				return
 			}
+			// sange names itself only to a client that asks for JSON.
+			if body == "sange" {
+				if r.Header.Get("Accept") != "application/json" {
+					_, _ = w.Write([]byte("ok\n"))
+					return
+				}
+				body = `{"app":"sange"}`
+			}
 			_, _ = w.Write([]byte(body))
 		}))
 		t.Cleanup(s.Close)
@@ -31,7 +39,8 @@ func TestPortHolder(t *testing.T) {
 	_ = ln.Close()
 	cases := []struct{ name, addr, want string }{
 		{"authama", serve(`{"app":"authama","instance":"x"}`), "authama"},
-		{"sange", serve("ok\n"), "sange"},
+		{"sange", serve("sange"), "sange"},
+		{"plain ok", serve("ok\n"), "an older sange, or another program answering ok"},
 		{"imprimatur", serve(`{"app":"imprimatur","instance":"x"}`), "another imprimatur web UI"},
 		{"unknown", serve("<html>hi</html>"), "another program"},
 		{"nothing", free, "another program"},
