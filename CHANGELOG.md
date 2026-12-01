@@ -117,6 +117,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`scripts/test-all.sh` fails when authama's Tabler pins differ from
+  imprimatur's.** It only warned until authama vendored the same set
+  (sangehq/authama#237), and it now also requires at least five pins read from
+  authama, as the sange comparison does. Both siblings are read from their
+  `origin/main` when their checkouts sit beside this one, and skipped with the
+  reason otherwise.
+
 - Option values from a fixed set match without regard to case, as the
   PowerShell line's did: `--purpose Release` (sign, build, release, approve)
   and `impr rules --scope Product` work (O-12).
