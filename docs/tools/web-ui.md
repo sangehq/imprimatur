@@ -125,6 +125,29 @@ its document. Every change is that command too: nothing in the UI is a second im
   64 KiB of headers. There is no overall write timeout, so the events stream stays open; each of its writes
   has its own deadline, and at most 8 streams are open at once.
 
+## Updating Tabler
+
+The vendored versions are pinned in `src/internal/web/assets/vendor/TABLER_VERSION`, and three
+targets manage them:
+
+- `make tabler-check` reports a newer release.
+- `make tabler-update` moves to the newest release.
+- `make tabler-vendor` re-vendors the pinned versions.
+
+Each target checks every download against npm's integrity hash, then rewrites the files,
+`MANIFEST.sha256` and `third-party-notices.md` together.
+
+The set is shared with sange and authama, which vendor the same Tabler, Tabler Icons, Popper and
+Inter versions. sange's `src/internal/web/vendor.md` sets them, and imprimatur and authama follow it.
+Bootstrap is the one difference: sange builds 5.3.9 from source, while `tabler.min.js` bundles 5.3.8,
+which imprimatur and authama pin. So a bump starts in sange. Then edit `TABLER_VERSION` here and in
+authama to match and run `make tabler-vendor` in each. Moving imprimatur alone with
+`make tabler-update` puts it out of step.
+
+`scripts/test-all.sh` checks this. When the sange and authama checkouts sit beside this one, it
+reads their pins from each one's `origin/main` and fails on any difference. sange and authama run
+the same comparison in their test suites. A missing checkout, as in CI, is skipped with the reason.
+
 ## The old secrets page
 
 The API listener's own page at `/ui/`, on a loopback `server.listen`, still works as before, and is
