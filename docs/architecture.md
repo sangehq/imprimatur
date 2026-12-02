@@ -19,7 +19,8 @@ src/internal/secrets/  credential references to values, temporary files for tool
 src/internal/execx/    the allow-listed exec adapter (the only importer of os/exec), and the browser opener
 src/internal/server/   impr serve's REST API over the commands, and inbound webhooks
 src/internal/web/      impr serve's web UI: pages over the same commands, sign-in, embedded assets
-src/internal/tabler/   vendoring Tabler, its icons and Inter for the web UI (make tabler-vendor)
+src/internal/tabler/   vendoring Tabler, its icons and Inter for the web UI (make tabler-vendor; the
+                       set is shared with sange and authama, see docs/tools/web-ui.md)
 src/internal/paths/    XDG and Windows config and state directories
 src/internal/guardtest/ repository guards: exec, workflows, build layout, docs, community files, notifications
 src/internal/notify/   desktop notifications through go-notifykit, and certificate expiry thresholds

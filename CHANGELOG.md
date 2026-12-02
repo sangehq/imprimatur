@@ -117,6 +117,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`docs/tools/web-ui.md` documents updating Tabler, and that the set is shared with sange and authama.** A new "Updating Tabler" section covers `make tabler-check`, `tabler-update` and `tabler-vendor`, says a bump starts in sange's `vendor.md` and is made in all three together, and describes the drift check in `scripts/test-all.sh`; `docs/architecture.md` points to it.
+
 - Loose `impr sign FILE...` without `--root` now uses the folder holding the
   files (their deepest common folder) as the signing root, so the record,
   checksum file and signatures land beside the files. It used the current
