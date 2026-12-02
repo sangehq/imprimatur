@@ -117,6 +117,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Loose `impr sign FILE...` without `--root` now uses the folder holding the
+  files (their deepest common folder) as the signing root, so the record,
+  checksum file and signatures land beside the files. It used the current
+  folder, which a normal Windows user may not be able to write: signing
+  `C:\work\demo.exe` from `C:\` failed with "Access is denied" on the
+  devbox. An explicit `--root` still decides.
+
 - **`scripts/test-all.sh` fails when authama's Tabler pins differ from
   imprimatur's.** It only warned until authama vendored the same set
   (sangehq/authama#237), and it now also requires at least five pins read from
