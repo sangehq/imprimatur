@@ -17,7 +17,7 @@ impr sign --manifest FILE --commit SHA --tree ID --profile NAME --purpose releas
 | `--purpose` | required; must be one of the profile's purposes. A test profile never signs `release` |
 | `--repo` | the push target, checked against `allowedRepos`. Required for `release`; it must also be one of the checkout's remotes, and `--commit` must be in the checkout with `--tree` as its tree. A release outside a git work tree is refused |
 | `--platforms` | which of the profile's platforms to sign; default all of them |
-| `--root` | the directory manifest paths are relative to; default the current directory |
+| `--root` | the directory manifest paths are relative to. Default: the current directory with `--manifest`; for loose files, the folder that holds them (their deepest common folder) |
 | `--strict` | a platform this host cannot sign is an error (exit 5), not a skip (exit 2); a Windows or macOS certificate whose expiry this host cannot read is refused (exit 3), not a warning. Declare it with `platforms.<os>.notAfter`; Artifact Signing is exempt |
 | `--dry-run` | run every check and print, per certificate or key, the command it would run; sign nothing, write no record, run no hook. Exit 5 lists what a real run would stop at |
 | `--approval` | an approval from [`impr approve`](approve.md), with its `.sig` beside it; repeat for several approvers |
@@ -49,7 +49,8 @@ impr sign dist/tool.tar.gz dist/tool.exe --profile dev --purpose internal --root
 ```
 
 - **What impr writes.** For files named on the command line, impr writes `impr-loose-manifest.json` at
-  the signing root, listing each file's sha256 and bound to `git rev-parse HEAD` and its tree. It then
+  the signing root (without `--root`, the folder holding the files, so the record and signatures land
+  beside them and never in the current folder, which may not be writable), listing each file's sha256 and bound to `git rev-parse HEAD` and its tree. It then
   signs that manifest exactly as it signs a build stage's, with every check.
 - **Where the files may be.** Every file must be under `--root`.
 - **Releases.** A `release` signature needs a git work tree with no uncommitted changes to tracked files,

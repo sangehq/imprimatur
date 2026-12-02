@@ -299,12 +299,12 @@ func cmdSign(ctx context.Context, a *App, args []string) (int, error) {
 		if p.str("manifest") != "" || p.str("commit") != "" || p.str("tree") != "" {
 			return 0, contract.New(contract.Usage, "name files or --manifest, not both; loose files take their commit and tree from git")
 		}
-		manifest, commit, tree, err := a.looseManifest(ctx, p)
+		manifest, commit, tree, root, err := a.looseManifest(ctx, p)
 		if err != nil {
 			return 0, err
 		}
-		p.strs["manifest"], p.strs["commit"], p.strs["tree"] = manifest, commit, tree
-		p.seen["manifest"], p.seen["commit"], p.seen["tree"] = true, true, true
+		p.strs["manifest"], p.strs["commit"], p.strs["tree"], p.strs["root"] = manifest, commit, tree, root
+		p.seen["manifest"], p.seen["commit"], p.seen["tree"], p.seen["root"] = true, true, true, true
 	}
 	if p.str("manifest") == "" {
 		return 0, contract.New(contract.Usage, "--manifest is required").WithFix("impr help")
