@@ -8,7 +8,7 @@ require (
 	github.com/github/smimesign v0.2.0
 	github.com/simtabi/go-notifykit/src v0.1.1
 	golang.org/x/sys v0.50.0
-	software.sslmate.com/src/go-pkcs12 v0.7.2
+	software.sslmate.com/src/go-pkcs12 v0.7.4
 )
 
 require (
