@@ -7,8 +7,8 @@ require (
 	github.com/anchore/quill v0.7.1
 	github.com/github/smimesign v0.2.0
 	github.com/simtabi/go-notifykit/src v0.1.1
-	golang.org/x/sys v0.50.0
-	software.sslmate.com/src/go-pkcs12 v0.7.4
+	golang.org/x/sys v0.51.0
+	software.sslmate.com/src/go-pkcs12 v0.8.0
 )
 
 require (
