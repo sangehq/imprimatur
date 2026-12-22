@@ -17,7 +17,7 @@ Put it on your `PATH` as `impr` (`chmod +x` it first on macOS, Linux and FreeBSD
 
 ## Requirements
 
-- Go 1.27.4 or newer (the module declares `go 1.27.4`; earlier 1.27 releases carry GO-2026-6859 in `net/http`, which `impr serve` uses).
+- Go 1.27.5 or newer (the module declares `go 1.27.5`; earlier 1.27 releases have known standard library vulnerabilities, such as GO-2026-6859 in `net/http`, which `impr serve` uses).
 - `make` and `git`.
 - The tools of the backends you use, on `PATH` (see [backends](tools/backends.md)):
   `signtool` (Windows SDK) or `osslsigncode`, `codesign` and `xcrun` (macOS),

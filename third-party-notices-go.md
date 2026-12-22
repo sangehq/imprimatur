@@ -1017,7 +1017,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## golang.org/x/crypto v0.52.0
+## golang.org/x/crypto v0.62.0
 
 LICENSE:
 
@@ -1078,7 +1078,7 @@ rights granted to you under this License for this implementation of Go
 shall terminate as of the date such litigation is filed.
 ```
 
-## golang.org/x/sys v0.50.0
+## golang.org/x/sys v0.51.0
 
 LICENSE:
 
@@ -1139,7 +1139,7 @@ rights granted to you under this License for this implementation of Go
 shall terminate as of the date such litigation is filed.
 ```
 
-## software.sslmate.com/src/go-pkcs12 v0.7.2
+## software.sslmate.com/src/go-pkcs12 v0.8.0
 
 LICENSE:
 
