@@ -6,7 +6,7 @@
 
 > Sign and verify release artifacts with named, scoped signing profiles, and render Windows allow rules for them.
 
-Go 1.27.4 or newer to build; runs on macOS, Linux, Windows and FreeBSD. There is no registry badge: binaries ship on the GitHub release only. The one CI workflow runs the tests and the static analysis (gofmt, vet, golangci-lint, govulncheck), so a single CI badge stands for both.
+Go 1.27.5 or newer to build; runs on macOS, Linux, Windows and FreeBSD. There is no registry badge: binaries ship on the GitHub release only. The one CI workflow runs the tests and the static analysis (gofmt, vet, golangci-lint, govulncheck), so a single CI badge stands for both.
 
 ## Install
 

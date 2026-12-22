@@ -194,6 +194,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **The build uses Go 1.27.5**, which fixes GO-2026-7037, 7038, 7039, 7049, 7051 and 7052 in the
+  standard library. `golang.org/x/crypto` v0.62.0 replaces an older version with known
+  vulnerabilities that this code does not call.
 - `software.sslmate.com/src/go-pkcs12` is at v0.7.2, the fix for
   GO-2026-5052, which govulncheck reported on the path the off-Mac signer
   takes to read a `.p12` (`pkcs12.DecodeChain`). No release shipped v0.7.0.
